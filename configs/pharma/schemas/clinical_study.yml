@@ -1,0 +1,22 @@
+contract_id: pharma.clinical.study_metadata
+version: "0.1.0"
+status: draft
+domain: pharmaceutical.clinical
+grain: one clinical study registry version
+primary_key: [registry_source, registry_study_id, registry_version]
+fields:
+  registry_source: {type: string, nullable: false}
+  registry_study_id: {type: string, nullable: false}
+  registry_version: {type: string, nullable: false}
+  sponsor_id: {type: string, nullable: true}
+  study_phase: {type: string, nullable: true}
+  study_status: {type: string, nullable: true}
+  indication_code: {type: string, nullable: true}
+  enrollment_target: {type: integer, nullable: true}
+  actual_enrollment: {type: integer, nullable: true}
+  start_date: {type: date, nullable: true}
+  primary_completion_date: {type: date, nullable: true}
+  study_completion_date: {type: date, nullable: true}
+  market_code: {type: string, nullable: true}
+  source_updated_at: {type: datetime, nullable: true}
+  ingested_at: {type: datetime, nullable: false}

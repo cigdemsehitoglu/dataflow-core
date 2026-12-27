@@ -1,0 +1,205 @@
+pipeline_id: pharma.enterprise.multi_source
+pipeline_version: "2.0.0"
+output_dir: output
+
+sources:
+  - source_id: product_master
+    dataset_id: pharmaceutical_product_master
+    domain: product_master
+    path: data/product_master.csv
+    format: csv
+    column_mapping:
+      Product ID: product_id
+      ERP SKU: product_code
+      NDC: ndc
+      RxNorm Code: rxnorm_code
+      Brand Name: brand_name
+      Generic Name: generic_name
+      Ingredient: ingredient
+      Strength: strength
+      Dosage Form: dosage_form
+      Pack Size: pack_size
+      Country Code: country_code
+    keep_unmapped_columns: false
+    transformations:
+      product_id: [trim, uppercase]
+      product_code: [trim, uppercase]
+      ndc: [trim]
+      rxnorm_code: [trim, uppercase]
+      brand_name: [trim]
+      generic_name: [trim, lowercase]
+      ingredient: [trim, lowercase]
+      dosage_form: [trim, lowercase]
+      country_code: [trim, uppercase]
+    contract:
+      allowed_columns: [product_id, product_code, ndc, rxnorm_code, brand_name, generic_name, ingredient, strength, dosage_form, pack_size, country_code]
+      required_columns: [product_id, product_code, brand_name, generic_name, ingredient, strength, dosage_form, pack_size, country_code]
+      non_nullable_columns: [product_id, product_code, brand_name, ingredient, strength, dosage_form, pack_size, country_code]
+      field_types:
+        product_id: string
+        product_code: string
+        ndc: string
+        rxnorm_code: string
+        brand_name: string
+        generic_name: string
+        ingredient: string
+        strength: string
+        dosage_form: string
+        pack_size: integer
+        country_code: string
+      unique_by: [product_id]
+      column_rules:
+        pack_size:
+          min_value: 1
+      allow_unknown_columns: false
+
+  - source_id: sales_transactions
+    dataset_id: pharmaceutical_sales_transactions
+    domain: sales
+    path: data/sales_transactions.xlsx
+    format: xlsx
+    sheet_name: Transactions
+    depends_on: [product_master]
+    column_mapping:
+      Invoice ID: transaction_id
+      Item SKU: source_product_code
+      Invoice Date: transaction_date
+      Channel: sales_channel
+      Market: market_country
+      Quantity: quantity
+      UOM: quantity_uom
+      Net Amount: net_sales
+      Currency: currency
+    keep_unmapped_columns: false
+    transformations:
+      transaction_id: [trim, uppercase]
+      source_product_code: [trim, uppercase]
+      sales_channel: [trim, lowercase]
+      market_country: [trim, uppercase]
+      quantity_uom: [trim, uppercase]
+      currency: [trim, uppercase]
+    product_match_rules:
+      - source_column: source_product_code
+        master_column: product_code
+    contract:
+      allowed_columns: [transaction_id, source_product_code, product_id, transaction_date, sales_channel, market_country, quantity, quantity_uom, quantity_base, base_uom, net_sales, currency]
+      required_columns: [transaction_id, source_product_code, product_id, transaction_date, sales_channel, market_country, quantity, quantity_uom, quantity_base, base_uom, net_sales, currency]
+      non_nullable_columns: [transaction_id, source_product_code, product_id, transaction_date, sales_channel, market_country, quantity, quantity_uom, quantity_base, base_uom, net_sales, currency]
+      field_types:
+        transaction_id: string
+        source_product_code: string
+        product_id: string
+        transaction_date: date
+        sales_channel: string
+        market_country: string
+        quantity: float
+        quantity_uom: string
+        quantity_base: float
+        base_uom: string
+        net_sales: float
+        currency: string
+      unique_by: [transaction_id]
+      column_rules:
+        quantity:
+          min_value: 0
+        quantity_base:
+          min_value: 0
+        net_sales:
+          min_value: 0
+      allow_unknown_columns: false
+
+  - source_id: inventory_snapshot
+    dataset_id: pharmaceutical_inventory_snapshot
+    domain: inventory
+    path: data/inventory_snapshot.jsonl
+    format: jsonl
+    depends_on: [product_master]
+    column_mapping:
+      Inventory Record ID: inventory_record_id
+      Warehouse: warehouse_id
+      SKU: source_product_code
+      Lot Number: lot_id
+      Quantity: quantity
+      UOM: quantity_uom
+      Expiry Date: expiry_date
+      Snapshot Date: snapshot_date
+    keep_unmapped_columns: false
+    transformations:
+      inventory_record_id: [trim, uppercase]
+      warehouse_id: [trim, uppercase]
+      source_product_code: [trim, uppercase]
+      lot_id: [trim, uppercase]
+      quantity_uom: [trim, uppercase]
+    product_match_rules:
+      - source_column: source_product_code
+        master_column: product_code
+    contract:
+      allowed_columns: [inventory_record_id, warehouse_id, source_product_code, product_id, lot_id, quantity, quantity_uom, quantity_base, base_uom, expiry_date, snapshot_date]
+      required_columns: [inventory_record_id, warehouse_id, source_product_code, product_id, lot_id, quantity, quantity_uom, quantity_base, base_uom, expiry_date, snapshot_date]
+      non_nullable_columns: [inventory_record_id, warehouse_id, source_product_code, product_id, lot_id, quantity, quantity_uom, quantity_base, base_uom, expiry_date, snapshot_date]
+      field_types:
+        inventory_record_id: string
+        warehouse_id: string
+        source_product_code: string
+        product_id: string
+        lot_id: string
+        quantity: float
+        quantity_uom: string
+        quantity_base: float
+        base_uom: string
+        expiry_date: date
+        snapshot_date: date
+      unique_by: [inventory_record_id]
+      column_rules:
+        quantity:
+          min_value: 0
+        quantity_base:
+          min_value: 0
+      allow_unknown_columns: false
+
+product_master:
+  master_source_id: product_master
+  canonical_id_column: product_id
+  identifier_columns: [product_code, ndc, rxnorm_code]
+  normalize_identifiers: trim_upper
+
+currency_policy:
+  column: currency
+  market_column: market_country
+  allowed_codes: [USD, EUR, GBP, TRY, CAD]
+  allowed_codes_by_market:
+    US: [USD]
+    CA: [CAD]
+    FR: [EUR]
+    GB: [GBP]
+    TR: [TRY]
+  uppercase: true
+
+quantity_policy:
+  applies_to: [sales, inventory]
+  value_column: quantity
+  unit_column: quantity_uom
+  output_value_column: quantity_base
+  output_unit_column: base_uom
+  base_unit: EA
+  conversions:
+    EA: 1
+    BOX: 30
+    PACK: 10
+  product_overrides:
+    PRD-0001:
+      BOX: 30
+    PRD-0002:
+      BOX: 60
+    PRD-0003:
+      PACK: 10
+    PRD-0004:
+      BOX: 30
+
+exports:
+  formats: [csv, parquet]
+  database:
+    enabled: true
+    kind: sqlite
+    path: output/dataflow_products.sqlite
+    table_prefix: df_

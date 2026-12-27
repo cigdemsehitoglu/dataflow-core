@@ -1,0 +1,29 @@
+contract_id: pharma.product_master
+version: "0.1.0"
+status: draft
+domain: pharmaceutical.master_data
+grain: one product presentation in one market context
+primary_key: [product_id, market_code]
+fields:
+  product_id: {type: string, nullable: false, description: Internal canonical product identifier}
+  source_product_code: {type: string, nullable: false, description: Identifier supplied by the source system}
+  source_system: {type: string, nullable: false, description: System that issued the source product code}
+  brand_name: {type: string, nullable: true}
+  generic_name: {type: string, nullable: true}
+  ingredient_id: {type: string, nullable: true}
+  strength_value: {type: decimal, nullable: true}
+  strength_unit: {type: string, nullable: true}
+  dosage_form_code: {type: string, nullable: true}
+  package_identifier: {type: string, nullable: true}
+  pack_size: {type: decimal, nullable: true}
+  market_code: {type: string, nullable: false}
+  manufacturer_id: {type: string, nullable: true}
+  atc_code: {type: string, nullable: true}
+  valid_from: {type: date, nullable: true}
+  valid_to: {type: date, nullable: true}
+  source_updated_at: {type: datetime, nullable: true}
+  ingested_at: {type: datetime, nullable: false}
+identifier_policy:
+  preserve_identifier_type: true
+  preserve_issuing_authority: true
+  require_match_review_for_ambiguous_matches: true

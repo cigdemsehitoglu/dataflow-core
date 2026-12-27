@@ -1,0 +1,5 @@
+Product ID,ERP SKU,NDC,RxNorm Code,Brand Name,Generic Name,Ingredient,Strength,Dosage Form,Pack Size,Country Code
+PRD-0001,SKU-001,00011-1111-01,RXCUI-1001,Cardiava,atorvastatin,atorvastatin,20 mg,tablet,30,US
+PRD-0002,SKU-002,00022-2222-02,RXCUI-1002,Glucera,metformin,metformin,500 mg,tablet,60,US
+PRD-0003,SKU-003,00033-3333-03,RXCUI-1003,Respira,budesonide,budesonide,200 mcg,inhaler,1,CA
+PRD-0004,SKU-004,00044-4444-04,RXCUI-1004,Oncora,imatinib,imatinib,100 mg,tablet,30,GB

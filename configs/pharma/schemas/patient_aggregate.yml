@@ -1,0 +1,24 @@
+contract_id: pharma.patient.aggregate
+version: "0.1.0"
+status: draft
+domain: pharmaceutical.patient_rwe
+grain: aggregated disease or treatment metric by period and geography
+privacy:
+  classification: sensitive_health_data
+  direct_identifiers_allowed: false
+  minimum_cell_size_policy_required: true
+  purpose_limitation_required: true
+primary_key: [source_system, metric_code, geography_code, period_start, period_end]
+fields:
+  source_system: {type: string, nullable: false}
+  metric_code: {type: string, nullable: false}
+  disease_code: {type: string, nullable: true}
+  geography_code: {type: string, nullable: false}
+  period_start: {type: date, nullable: false}
+  period_end: {type: date, nullable: false}
+  population_denominator: {type: integer, nullable: true}
+  patient_count: {type: integer, nullable: true}
+  incidence_rate: {type: decimal, nullable: true}
+  prevalence_rate: {type: decimal, nullable: true}
+  data_source: {type: string, nullable: false}
+  ingested_at: {type: datetime, nullable: false}

@@ -1,0 +1,56 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+.dist/
+build/
+dist/
+.eggs/
+.venv/
+venv/
+ENV/
+
+# Testing and tooling
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# IDE and operating system
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Data and generated outputs
+**/output/
+**/.dataflow/
+data/
+bronze/
+silver/
+gold/
+quarantine/
+*.parquet
+*.xlsx
+*.xls
+*.db
+*.duckdb
+
+# Logs
+*.log
+
+# Keep synthetic, non-sensitive example inputs under version control
+!examples/pharma_sales/data/
+!examples/pharma_sales/data/**
+!examples/pharma_multi_source/data/
+!examples/pharma_multi_source/data/**
+!examples/pharma_multi_source/data/*.xlsx

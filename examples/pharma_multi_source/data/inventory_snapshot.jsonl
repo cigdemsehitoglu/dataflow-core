@@ -1,0 +1,4 @@
+{"Inventory Record ID":"STK-9001","Warehouse":"WH-NORTH","SKU":"SKU-001","Lot Number":"LOT-A100","Quantity":120,"UOM":"EA","Expiry Date":"2027-12-31","Snapshot Date":"2026-12-01"}
+{"Inventory Record ID":"STK-9002","Warehouse":"WH-SOUTH","SKU":"SKU-002","Lot Number":"LOT-B200","Quantity":5,"UOM":"BOX","Expiry Date":"2027-03-31","Snapshot Date":"2026-12-01"}
+{"Inventory Record ID":"STK-9003","Warehouse":"WH-WEST","SKU":"SKU-003","Lot Number":"LOT-C300","Quantity":10,"UOM":"PACK","Expiry Date":"2028-06-30","Snapshot Date":"2026-12-01"}
+{"Inventory Record ID":"STK-9004","Warehouse":"WH-NORTH","SKU":"SKU-999","Lot Number":"LOT-X999","Quantity":8,"UOM":"EA","Expiry Date":"2027-10-31","Snapshot Date":"2026-12-01"}

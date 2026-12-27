@@ -1,0 +1,24 @@
+contract_id: pharma.supply_chain.inventory_snapshot
+version: "0.1.0"
+status: draft
+domain: pharmaceutical.supply_chain
+grain: one product lot at one facility and snapshot time
+primary_key: [source_system, facility_id, product_id, lot_id, snapshot_at]
+fields:
+  source_system: {type: string, nullable: false}
+  facility_id: {type: string, nullable: false}
+  product_id: {type: string, nullable: false}
+  lot_id: {type: string, nullable: false}
+  batch_id: {type: string, nullable: true}
+  snapshot_at: {type: datetime, nullable: false}
+  expiry_date: {type: date, nullable: true}
+  on_hand_quantity: {type: decimal, nullable: false}
+  reserved_quantity: {type: decimal, nullable: true}
+  available_quantity: {type: decimal, nullable: true}
+  unit_of_measure: {type: string, nullable: false}
+  inventory_status: {type: string, nullable: true}
+  supplier_id: {type: string, nullable: true}
+  ingested_at: {type: datetime, nullable: false}
+quality_expectations:
+  - Quantity fields must carry an explicit unit of measure.
+  - Expiry and batch rules must be evaluated in the relevant market and product context.

@@ -1,0 +1,28 @@
+contract_id: pharma.safety.icsr_case
+version: "0.1.0"
+status: draft
+domain: pharmaceutical.pharmacovigilance
+grain: one version of an individual case safety report
+privacy:
+  classification: highly_sensitive
+  direct_identifiers_allowed: false
+  access_policy_required: true
+  retention_policy_required: true
+primary_key: [safety_system, case_identifier, case_version]
+fields:
+  safety_system: {type: string, nullable: false}
+  case_identifier: {type: string, nullable: false}
+  case_version: {type: string, nullable: false}
+  receipt_date: {type: date, nullable: false}
+  report_type: {type: string, nullable: true}
+  suspect_product_identifier: {type: string, nullable: true}
+  reaction_code_system: {type: string, nullable: true}
+  reaction_code: {type: string, nullable: true}
+  seriousness_indicator: {type: boolean, nullable: true}
+  case_outcome_code: {type: string, nullable: true}
+  duplicate_review_status: {type: string, nullable: true}
+  source_updated_at: {type: datetime, nullable: true}
+  ingested_at: {type: datetime, nullable: false}
+notes:
+  - This draft is not an ICH E2B(R3) implementation guide.
+  - Safety coding and message validation require versioned standards and licensed terminology where applicable.

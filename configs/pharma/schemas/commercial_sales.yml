@@ -1,0 +1,28 @@
+contract_id: pharma.commercial.sales
+version: "0.1.0"
+status: draft
+domain: pharmaceutical.commercial
+grain: one source sales or utilization event
+primary_key: [source_system, source_event_id]
+semantic_distinctions:
+  event_type: [sell_in, sell_out, prescription, dispense, administration]
+  warning: These event types are not interchangeable and must not be aggregated as one sales measure.
+fields:
+  source_system: {type: string, nullable: false}
+  source_event_id: {type: string, nullable: false}
+  transaction_date: {type: date, nullable: false}
+  event_type: {type: string, nullable: false}
+  product_id: {type: string, nullable: false}
+  package_identifier: {type: string, nullable: true}
+  market_code: {type: string, nullable: false}
+  territory_id: {type: string, nullable: true}
+  channel_code: {type: string, nullable: true}
+  units: {type: decimal, nullable: true}
+  gross_sales: {type: decimal, nullable: true}
+  discounts: {type: decimal, nullable: true}
+  rebates: {type: decimal, nullable: true}
+  returns: {type: decimal, nullable: true}
+  net_sales: {type: decimal, nullable: true}
+  currency_code: {type: string, nullable: true}
+  source_updated_at: {type: datetime, nullable: true}
+  ingested_at: {type: datetime, nullable: false}

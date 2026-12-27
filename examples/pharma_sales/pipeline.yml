@@ -1,0 +1,68 @@
+pipeline_id: pharma.commercial.sales
+pipeline_version: "1.0.1"
+source_id: synthetic_erp
+dataset_id: commercial_sales_monthly
+input_path: data/sales_input.csv
+input_format: csv
+csv_delimiter: ","
+output_dir: output
+output_format: csv
+
+column_mapping:
+  transaction_id: transaction_id
+  Product Code: product_id
+  Invoice Date: transaction_date
+  Sales Channel: sales_channel
+  Units: units
+  Net Amount: net_sales
+  Currency: currency
+keep_unmapped_columns: false
+
+transformations:
+  transaction_id: [trim]
+  product_id: [trim, uppercase]
+  sales_channel: [trim, lowercase]
+  currency: [trim, uppercase]
+
+contract:
+  allowed_columns:
+    - transaction_id
+    - product_id
+    - transaction_date
+    - sales_channel
+    - units
+    - net_sales
+    - currency
+  allow_unknown_columns: false
+  required_columns:
+    - transaction_id
+    - product_id
+    - transaction_date
+    - sales_channel
+    - units
+    - net_sales
+    - currency
+  non_nullable_columns:
+    - transaction_id
+    - product_id
+    - transaction_date
+    - units
+    - net_sales
+    - currency
+  field_types:
+    transaction_id: string
+    product_id: string
+    transaction_date: date
+    sales_channel: string
+    units: integer
+    net_sales: float
+    currency: string
+  unique_by:
+    - transaction_id
+  column_rules:
+    units:
+      min_value: 0
+    net_sales:
+      min_value: 0
+    currency:
+      allowed_values: [USD, EUR, GBP, TRY]
