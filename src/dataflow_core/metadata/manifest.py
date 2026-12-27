@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from dataflow_core.storage.atomic import atomic_write_json
 
@@ -23,9 +23,14 @@ class ManifestStore:
             payload = json.loads(self.path.read_text(encoding="utf-8"))
         except (json.JSONDecodeError, OSError) as exc:
             raise RuntimeError(f"Manifest cannot be read: {self.path}: {exc}") from exc
-        if not isinstance(payload, dict) or not isinstance(payload.get("runs"), list):
+        runs = payload.get("runs") if isinstance(payload, dict) else None
+        if (
+            not isinstance(payload, dict)
+            or not isinstance(runs, list)
+            or not all(isinstance(run, dict) for run in runs)
+        ):
             raise RuntimeError(f"Manifest has an invalid structure: {self.path}")
-        return payload
+        return cast(dict[str, Any], payload)
 
     def find_success(
         self, source_sha256: str, pipeline_id: str, dataset_id: str, pipeline_version: str
@@ -38,7 +43,7 @@ class ManifestStore:
                 and entry.get("dataset_id") == dataset_id
                 and entry.get("pipeline_version") == pipeline_version
             ):
-                return entry
+                return cast(dict[str, Any], entry)
         return None
 
     def add_success(self, entry: dict[str, Any]) -> None:

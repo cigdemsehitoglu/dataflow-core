@@ -49,13 +49,13 @@ def main(argv: Sequence[str] | None = None) -> None:
     args = parser.parse_args(argv)
     try:
         if args.command == "validate-config":
-            config = load_pipeline_config(args.config)
+            single_config = load_pipeline_config(args.config)
             print(f"Configuration is valid: {args.config}")
-            print(f"Pipeline: {config.pipeline_id} | Dataset: {config.dataset_id}")
+            print(f"Pipeline: {single_config.pipeline_id} | Dataset: {single_config.dataset_id}")
             return
         if args.command == "run":
-            config = load_pipeline_config(args.config)
-            result = run_pipeline(config, force=args.force)
+            single_config = load_pipeline_config(args.config)
+            result = run_pipeline(single_config, force=args.force)
             print(json.dumps(result.__dict__ if hasattr(result, "__dict__") else {
                 field: getattr(result, field) for field in result.__dataclass_fields__
             }, indent=2, default=str))
@@ -63,19 +63,19 @@ def main(argv: Sequence[str] | None = None) -> None:
                 raise SystemExit(1)
             return
         if args.command == "validate-multi-config":
-            config = load_multi_source_config(args.config)
+            multi_config = load_multi_source_config(args.config)
             print(f"Configuration is valid: {args.config}")
-            print(f"Pipeline: {config.pipeline_id} | Sources: {len(config.sources)}")
-            for source in config.sources:
+            print(f"Pipeline: {multi_config.pipeline_id} | Sources: {len(multi_config.sources)}")
+            for source in multi_config.sources:
                 print(f"- {source.source_id}: {source.domain} ({source.format})")
             return
         if args.command == "run-multi":
-            config = load_multi_source_config(args.config)
-            result = run_multi_source_pipeline(config, force=args.force)
+            multi_config = load_multi_source_config(args.config)
+            multi_result = run_multi_source_pipeline(multi_config, force=args.force)
             print(json.dumps({
-                field: getattr(result, field) for field in result.__dataclass_fields__
+                field: getattr(multi_result, field) for field in multi_result.__dataclass_fields__
             }, indent=2, default=str))
-            if result.status not in {"SUCCEEDED", "SKIPPED"}:
+            if multi_result.status not in {"SUCCEEDED", "SKIPPED"}:
                 raise SystemExit(1)
             return
         parser.error("Unknown command")

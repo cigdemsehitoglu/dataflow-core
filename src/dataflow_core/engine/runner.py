@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 import shutil
 import tempfile
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -224,7 +225,7 @@ def _apply_mapping(
 
 def _apply_transformations(
     records: list[dict[str, Any]],
-    transformations: dict[str, list[str]],
+    transformations: Mapping[str, Sequence[str]],
 ) -> None:
     for record in records:
         for column, operations in transformations.items():

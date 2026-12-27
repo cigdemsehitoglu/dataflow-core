@@ -11,7 +11,7 @@ from collections import defaultdict
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from dataflow_core.connectors.registry import default_registry
 from dataflow_core.engine.runner import _apply_mapping, _apply_transformations
@@ -58,14 +58,19 @@ class MultiSourceManifest:
             payload = json.loads(self.path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError) as exc:
             raise StorageError(f"Cannot read multi-source manifest: {exc}") from exc
-        if not isinstance(payload, dict) or not isinstance(payload.get("runs"), list):
+        runs = payload.get("runs") if isinstance(payload, dict) else None
+        if (
+            not isinstance(payload, dict)
+            or not isinstance(runs, list)
+            or not all(isinstance(run, dict) for run in runs)
+        ):
             raise StorageError("Multi-source manifest has an invalid structure")
-        return payload
+        return cast(dict[str, Any], payload)
 
     def latest_success(self, pipeline_id: str) -> dict[str, Any] | None:
         for item in reversed(self.read()["runs"]):
             if item.get("pipeline_id") == pipeline_id and item.get("status") == "SUCCEEDED":
-                return item
+                return cast(dict[str, Any], item)
         return None
 
     def add_success(self, entry: dict[str, Any]) -> None:
@@ -148,8 +153,13 @@ def run_multi_source_pipeline(
                 for source_id, fingerprint in fingerprints.items()
             )
         )
-        if compatible_previous and not force and _previous_run_outputs_exist(previous):
-            source_stats = previous.get("source_stats", {})
+        if (
+            previous is not None
+            and compatible_previous
+            and not force
+            and _previous_run_outputs_exist(previous)
+        ):
+            previous_source_stats = previous.get("source_stats", {})
             return MultiSourceRunResult(
                 pipeline_id=config.pipeline_id,
                 pipeline_version=config.pipeline_version,
@@ -158,10 +168,10 @@ def run_multi_source_pipeline(
                 source_count=len(config.sources),
                 processed_sources=0,
                 reused_sources=len(config.sources),
-                input_rows=sum(int(v.get("input_rows", 0)) for v in source_stats.values()),
-                accepted_rows=sum(int(v.get("accepted_rows", 0)) for v in source_stats.values()),
-                rejected_rows=sum(int(v.get("rejected_rows", 0)) for v in source_stats.values()),
-                duplicate_rows=sum(int(v.get("duplicate_rows", 0)) for v in source_stats.values()),
+                input_rows=sum(int(v.get("input_rows", 0)) for v in previous_source_stats.values()),
+                accepted_rows=sum(int(v.get("accepted_rows", 0)) for v in previous_source_stats.values()),
+                rejected_rows=sum(int(v.get("rejected_rows", 0)) for v in previous_source_stats.values()),
+                duplicate_rows=sum(int(v.get("duplicate_rows", 0)) for v in previous_source_stats.values()),
                 product_count=int(previous.get("product_count", 0)),
                 integrated_product_count=int(previous.get("integrated_product_count", 0)),
                 run_directory=previous.get("run_directory"),
@@ -200,7 +210,7 @@ def run_multi_source_pipeline(
                     and old_source_dir.is_dir()
                     and (old_source_dir / "silver" / "accepted.jsonl").is_file()
                 )
-                if can_reuse:
+                if can_reuse and old_source_dir is not None:
                     source_stage_dir.parent.mkdir(parents=True, exist_ok=True)
                     shutil.copytree(old_source_dir, source_stage_dir)
                     accepted_rows = _read_jsonl(source_stage_dir / "silver" / "accepted.jsonl")
@@ -615,8 +625,8 @@ def _build_data_products(
         product_id = str(row["product_id"])
         currency = str(row.get("currency", "UNSPECIFIED"))
         base_unit = str(row.get("base_uom", "UNSPECIFIED"))
-        key = (product_id, currency, base_unit)
-        group = sales_groups.setdefault(key, {
+        sales_key = (product_id, currency, base_unit)
+        group = sales_groups.setdefault(sales_key, {
             "product_id": product_id,
             "currency": currency,
             "base_uom": base_unit,
@@ -633,8 +643,8 @@ def _build_data_products(
     for row in inventory:
         product_id = str(row["product_id"])
         base_unit = str(row.get("base_uom", "UNSPECIFIED"))
-        key = (product_id, base_unit)
-        group = inventory_groups.setdefault(key, {
+        inventory_key = (product_id, base_unit)
+        group = inventory_groups.setdefault(inventory_key, {
             "product_id": product_id,
             "base_uom": base_unit,
             "on_hand_quantity": 0.0,

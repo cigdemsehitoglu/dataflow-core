@@ -13,7 +13,7 @@ from dataflow_core.exceptions import ConnectorError
 class SQLiteConnector:
     """Extract rows from a named SQLite table without mutating the source database."""
 
-    supported_formats = ("sqlite",)
+    supported_formats: tuple[str, ...] = ("sqlite",)
 
     def read(self, path: Path, *, table_name: str | None = None, **_: Any) -> ReadResult:
         database_path = Path(path).expanduser().resolve()

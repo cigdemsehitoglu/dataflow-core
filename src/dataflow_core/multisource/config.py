@@ -159,12 +159,16 @@ class DatabaseExportConfig(BaseModel):
         return self
 
 
+def _default_export_formats() -> list[Literal["csv", "parquet"]]:
+    return ["parquet"]
+
+
 class ExportConfig(BaseModel):
     """Output formats and database publishing settings."""
 
     model_config = ConfigDict(extra="forbid")
 
-    formats: list[Literal["csv", "parquet"]] = Field(default_factory=lambda: ["parquet"])
+    formats: list[Literal["csv", "parquet"]] = Field(default_factory=_default_export_formats)
     database: DatabaseExportConfig = Field(default_factory=DatabaseExportConfig)
 
 

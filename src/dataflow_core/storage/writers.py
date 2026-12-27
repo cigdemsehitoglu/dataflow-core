@@ -4,8 +4,9 @@ from __future__ import annotations
 
 import csv
 import json
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from dataflow_core.exceptions import StorageError
 
@@ -52,7 +53,8 @@ def _write_parquet(records: list[dict[str, Any]], columns: list[str], path: Path
             table = pa.Table.from_pylist(records)
         else:
             table = pa.table({column: pa.array([], type=pa.null()) for column in columns})
-        pq.write_table(table, path, compression="zstd")
+        write_table = cast(Callable[..., None], pq.write_table)
+        write_table(table, path, compression="zstd")
     except Exception as exc:
         raise StorageError(f"Failed to write Parquet output: {exc}") from exc
 

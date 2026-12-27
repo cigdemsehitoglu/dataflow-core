@@ -4,8 +4,9 @@ from __future__ import annotations
 
 import csv
 import json
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from dataflow_core.connectors.base import ReadResult
 from dataflow_core.exceptions import ConnectorError
@@ -14,7 +15,7 @@ from dataflow_core.exceptions import ConnectorError
 class LocalFileConnector:
     """Read CSV, JSON, JSONL, XLSX, and Parquet files."""
 
-    supported_formats = ("csv", "json", "jsonl", "xlsx", "parquet")
+    supported_formats: tuple[str, ...] = ("csv", "json", "jsonl", "xlsx", "parquet")
 
     def read(
         self,
@@ -24,6 +25,7 @@ class LocalFileConnector:
         sheet_name: str | None = None,
         json_records_key: str | None = None,
         csv_delimiter: str = ",",
+        **_options: Any,
     ) -> ReadResult:
         source = Path(path)
         if not source.is_file():
@@ -103,7 +105,10 @@ class LocalFileConnector:
                     raise ConnectorError(f"Worksheet not found: {sheet_name}")
                 worksheet = workbook[sheet_name]
             else:
-                worksheet = workbook.active
+                active_worksheet = workbook.active
+                if active_worksheet is None:
+                    raise ConnectorError("XLSX workbook has no active worksheet")
+                worksheet = active_worksheet
             iterator = worksheet.iter_rows(values_only=True)
             header_values = next(iterator, None)
             if not header_values:
@@ -129,7 +134,8 @@ class LocalFileConnector:
             import pyarrow.parquet as parquet
         except ImportError as exc:
             raise ConnectorError("Parquet support requires the optional dependency: pip install dataflow-core[parquet]") from exc
-        table = parquet.read_table(path)
+        read_table = cast(Callable[..., Any], parquet.read_table)
+        table = read_table(path)
         records = table.to_pylist()
         return ReadResult(records, list(table.column_names), "parquet", len(records))
 
