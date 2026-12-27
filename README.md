@@ -2,6 +2,18 @@
 
 **Universal Enterprise Data Engineering Platform**
 
+<p align="center">
+  <a href="https://github.com/cigdemsehitoglu/dataflow-core/actions/workflows/ci.yml">
+    <img src="https://github.com/cigdemsehitoglu/dataflow-core/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI">
+  </a>
+  <img src="https://img.shields.io/badge/Python-3.11%20%7C%203.12%20%7C%203.13-3776AB?logo=python&amp;logoColor=white" alt="Python 3.11 to 3.13">
+  <a href="LICENSE">
+    <img src="https://img.shields.io/badge/License-MIT-green.svg" alt="MIT License">
+  </a>
+</p>
+
+![DataFlow Core architecture overview](docs/assets/dataflow-core-banner.png)
+
 DataFlow Core is a modular, connector-based foundation for ingesting, profiling, validating, standardizing, transforming, and publishing data from heterogeneous enterprise sources. The platform separates technical connectivity from industry-specific meaning so the same processing engine can support pharmaceutical, healthcare, retail, financial, logistics, and other data domains.
 
 > **Project status:** Alpha / v0.2.1 multi-source foundation. This repository contains a working local-file and SQLite integration pipeline with pharmaceutical Product Master, Sales, and Inventory examples. It is not a production-ready enterprise platform and does not claim regulatory certification or universal vendor-system compatibility.
@@ -137,22 +149,52 @@ dataflow --help
 
 ## Repository layout
 
+The repository separates the working implementation from planned application and package boundaries. The tree below lists the current top-level structure; README-only placeholders are labelled explicitly.
+
 ```text
 dataflow-core/
-â”œâ”€â”€ apps/                     # API, worker, and Studio application boundaries
-â”œâ”€â”€ configs/                  # Reusable connector, schema, mapping, and domain profiles
-â”œâ”€â”€ docs/                     # Architecture, contracts, security, and operating guides
-â”œâ”€â”€ examples/                 # Synthetic, reproducible examples
-â”œâ”€â”€ infrastructure/           # Local deployment and database assets
-â”œâ”€â”€ packages/
-â”‚   â”œâ”€â”€ dataflow-core/         # Universal processing engine
-â”‚   â”œâ”€â”€ dataflow-connectors/  # Connector package boundary
-â”‚   â””â”€â”€ dataflow-pharma/      # Pharmaceutical domain extension boundary
-â”œâ”€â”€ src/dataflow_core/        # Initial importable core implementation
-â””â”€â”€ tests/                    # Unit, integration, contract, and end-to-end tests
+|-- .github/
+|   `-- workflows/
+|       `-- ci.yml
+|-- apps/                         # Planned application boundaries
+|   |-- api/README.md             # Planned; not implemented
+|   |-- worker/README.md          # Planned; not implemented
+|   `-- studio/README.md          # Planned; not implemented
+|-- configs/
+|   `-- README.md                 # Configuration examples currently live under examples/
+|-- docs/
+|-- examples/
+|   |-- pharma_sales/
+|   `-- pharma_multi_source/
+|-- infrastructure/
+|   `-- local/README.md           # Placeholder; local service stack not implemented
+|-- packages/                     # Planned distribution boundaries; README-only placeholders
+|   |-- dataflow-core/README.md
+|   |-- dataflow-connectors/README.md
+|   `-- dataflow-pharma/README.md
+|-- scripts/
+|   |-- setup_windows.ps1
+|   |-- run_demo.ps1
+|   `-- run_multi_source_demo.ps1
+|-- src/
+|   `-- dataflow_core/            # Current installable Python package
+|-- tests/
+|-- .editorconfig
+|-- .env.example
+|-- .gitattributes
+|-- .gitignore
+|-- .python-version
+|-- CHANGELOG.md
+|-- CONTRIBUTING.md
+|-- LICENSE
+|-- Makefile
+|-- PATCH_NOTES.md
+|-- README.md
+|-- SECURITY.md
+`-- pyproject.toml
 ```
 
-The current implementation lives in `src/dataflow_core/` so it can be installed immediately. The `packages/` layout documents the intended future package boundaries; code will be moved into independently versioned distributions only after the interfaces stabilize.
+The current installable Python distribution is built from `src/dataflow_core/`, as configured in `pyproject.toml`. The `apps/` and `packages/` directories document future boundaries; they are not implemented applications or independently installable distributions. The current pipeline examples and their YAML configurations live under `examples/`.
 
 ## Key architectural boundaries
 
@@ -228,25 +270,42 @@ Or run `scripts/run_multi_source_demo.ps1` after installing the project with `.[
 
 ### Example outputs
 
+The multi-source example publishes a configured SQLite database at the output root. Each successful run also contains its own immutable run snapshot, source-level evidence, data products, and metadata.
+
 ```text
 examples/pharma_multi_source/output/
-â”œâ”€â”€ dataflow_products.sqlite
-â””â”€â”€ runs/pharma.enterprise.multi_source/<run_id>/
-    â”œâ”€â”€ sources/
-    â”‚   â”œâ”€â”€ product_master/
-    â”‚   â”œâ”€â”€ sales_transactions/
-    â”‚   â””â”€â”€ inventory_snapshot/
-    â”œâ”€â”€ gold/
-    â”‚   â”œâ”€â”€ product_catalog.csv
-    â”‚   â”œâ”€â”€ product_catalog.parquet
-    â”‚   â”œâ”€â”€ product_sales_summary.csv
-    â”‚   â”œâ”€â”€ product_sales_summary.parquet
-    â”‚   â”œâ”€â”€ product_inventory_summary.csv
-    â”‚   â”œâ”€â”€ product_inventory_summary.parquet
-    â”‚   â””â”€â”€ product_integrated.csv / .parquet
-    â”œâ”€â”€ database/dataflow_products.sqlite
-    â””â”€â”€ metadata/
+|-- .dataflow/
+|   |-- multisource_manifest.json
+|   |-- locks/
+|   `-- schema_registry/
+|-- dataflow_products.sqlite       # Configured database export target
+`-- runs/
+    `-- pharma.enterprise.multi_source/
+        `-- <run_id>/
+            |-- sources/
+            |   |-- product_master/
+            |   |   |-- bronze/
+            |   |   |-- silver/
+            |   |   |-- quarantine/
+            |   |   `-- metadata/
+            |   |-- sales_transactions/
+            |   `-- inventory_snapshot/
+            |       # Each source has its own Bronze, Silver, Quarantine, and Metadata
+            |-- gold/
+            |   |-- product_catalog.{csv,jsonl,parquet}
+            |   |-- product_identifier_crosswalk.{csv,jsonl,parquet}
+            |   |-- product_sales_summary.{csv,jsonl,parquet}
+            |   |-- product_inventory_summary.{csv,jsonl,parquet}
+            |   |-- product_integrated.{csv,jsonl,parquet}
+            |   `-- source_reconciliation.csv
+            |-- database/
+            |   `-- dataflow_products.sqlite
+            `-- metadata/
+                |-- run.json
+                `-- reconciliation.json
 ```
+
+`output/dataflow_products.sqlite` is the configured delivery database. `runs/<pipeline_id>/<run_id>/database/dataflow_products.sqlite` is the database snapshot stored with that immutable run. The `.dataflow/` directory contains internal manifest, lock, and schema-registry state. Staging directories are temporary working areas and are not part of the published run layout.
 
 ### v0.2.0 boundaries
 
