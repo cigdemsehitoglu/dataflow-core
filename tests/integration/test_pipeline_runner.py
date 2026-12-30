@@ -13,9 +13,9 @@ def test_pharma_example_runs_and_is_idempotent(project_root: Path, tmp_path: Pat
     config = load_pipeline_config(source_config)
     config = config.model_copy(
         update={
-        "input_path": project_root / "examples/pharma_sales/data/sales_input.csv",
-        "output_dir": tmp_path / "output",
-        "output_format": "csv",
+            "input_path": project_root / "examples/pharma_sales/data/sales_input.csv",
+            "output_dir": tmp_path / "output",
+            "output_format": "csv",
         }
     )
 
@@ -37,9 +37,9 @@ def test_force_creates_new_run_for_same_source(project_root: Path, tmp_path: Pat
     config = load_pipeline_config(project_root / "examples/pharma_sales/pipeline.yml")
     config = config.model_copy(
         update={
-        "input_path": project_root / "examples/pharma_sales/data/sales_input.csv",
-        "output_dir": tmp_path / "output",
-        "output_format": "csv",
+            "input_path": project_root / "examples/pharma_sales/data/sales_input.csv",
+            "output_dir": tmp_path / "output",
+            "output_format": "csv",
         }
     )
     first = run_pipeline(config)
@@ -57,9 +57,9 @@ def test_manifest_failure_rolls_back_published_run(
     output_dir = tmp_path / "output"
     config = config.model_copy(
         update={
-        "input_path": project_root / "examples/pharma_sales/data/sales_input.csv",
-        "output_dir": output_dir,
-        "output_format": "csv",
+            "input_path": project_root / "examples/pharma_sales/data/sales_input.csv",
+            "output_dir": output_dir,
+            "output_format": "csv",
         }
     )
 
@@ -74,6 +74,4 @@ def test_manifest_failure_rolls_back_published_run(
     published_runs = output_dir / "runs" / config.dataset_id
     assert not published_runs.exists() or list(published_runs.iterdir()) == []
     assert not (output_dir / ".dataflow" / "manifests" / "runs.json").exists()
-    assert not (
-        output_dir / ".dataflow" / "locks" / f"{config.dataset_id}.lock"
-    ).exists()
+    assert not (output_dir / ".dataflow" / "locks" / f"{config.dataset_id}.lock").exists()
