@@ -13,6 +13,8 @@ class ManifestStore:
     """Persist a bounded history of successful runs for one output root."""
 
     def __init__(self, output_root: Path, history_limit: int = 250) -> None:
+        if history_limit < 1:
+            raise ValueError("history_limit must be at least 1")
         self.path = output_root / ".dataflow" / "manifests" / "runs.json"
         self.history_limit = history_limit
 
