@@ -20,5 +20,9 @@ jobs:
         run: python -m pip install -e ".[dev,excel,parquet]"
       - name: Lint
         run: ruff check .
+      - name: Check formatting
+        run: ruff format --check .
+      - name: Type check
+        run: mypy src/dataflow_core
       - name: Test
         run: pytest
