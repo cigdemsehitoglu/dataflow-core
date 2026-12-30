@@ -1,4 +1,4 @@
-""""Initial local-file pipeline runner."""
+"""Initial local-file pipeline runner."""
 
 from __future__ import annotations
 
