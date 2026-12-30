@@ -60,3 +60,15 @@ def test_dataset_lock_is_removed_when_body_raises(tmp_path: Path) -> None:
             raise RuntimeError("simulated pipeline failure")
 
     assert not path.exists()
+
+
+def test_atomic_write_json_rejects_non_finite_numbers_and_cleans_temp(
+    tmp_path: Path,
+) -> None:
+    path = tmp_path / "run.json"
+
+    with pytest.raises(ValueError, match="Out of range float values are not JSON compliant"):
+        atomic_write_json(path, {"metric": float("nan")})
+
+    assert not path.exists()
+    assert list(tmp_path.glob(".run.json.*.tmp")) == []
