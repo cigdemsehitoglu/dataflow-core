@@ -50,7 +50,6 @@ def test_manifest_history_limit_keeps_most_recent_runs(tmp_path: Path) -> None:
     assert retained["run_id"] == "run-1"
 
 
-
 @pytest.mark.parametrize("history_limit", [True, 1.5, "2"])
 def test_manifest_rejects_non_integer_history_limit(
     tmp_path: Path,
