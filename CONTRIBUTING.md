@@ -12,10 +12,18 @@ Run the following before submitting changes:
 
 ```bash
 ruff check .
-ruff format --check .
 mypy src/dataflow_core
 pytest --cov=dataflow_core --cov-report=term-missing
 ```
+
+Format every Python file you add or modify, then verify it with Ruff:
+
+```bash
+ruff format path/to/changed_file.py
+ruff format --check path/to/changed_file.py
+```
+
+The CI workflow checks formatting for Python files changed in the pull request. It does not reformat unrelated files or make the existing repository-wide formatting backlog a blocker for focused contributions.
 
 ## Engineering rules
 
