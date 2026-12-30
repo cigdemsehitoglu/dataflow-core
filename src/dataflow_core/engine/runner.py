@@ -1,4 +1,4 @@
-"""Initial local-file pipeline runner."""
+""""Initial local-file pipeline runner."""
 
 from __future__ import annotations
 
@@ -174,7 +174,12 @@ def run_pipeline(
                 "accepted_path": str(published_accepted),
                 "quarantine_path": str(published_quarantine),
             }
-            store.add_success(entry)
+            try:
+                store.add_success(entry)
+            except Exception:
+                shutil.rmtree(final_run_directory, ignore_errors=True)
+                raise
+
             return PipelineRunResult(
                 pipeline_id=config.pipeline_id,
                 dataset_id=config.dataset_id,
