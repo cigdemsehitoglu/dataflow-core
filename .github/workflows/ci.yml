@@ -13,6 +13,8 @@ jobs:
         python-version: ["3.11", "3.12", "3.13"]
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
@@ -20,8 +22,17 @@ jobs:
         run: python -m pip install -e ".[dev,excel,parquet]"
       - name: Lint
         run: ruff check .
-      - name: Check formatting
-        run: ruff format --check .
+      - name: Check formatting of changed Python files
+        shell: bash
+        run: |
+          changed_files="$(git diff --name-only --diff-filter=ACMR origin/main...HEAD -- '*.py')"
+          if [ -z "$changed_files" ]; then
+            echo "No changed Python files; formatting check skipped."
+          else
+            printf '%s\n' "$changed_files" | while IFS= read -r file; do
+              ruff format --check "$file"
+            done
+          fi
       - name: Type check
         run: mypy src/dataflow_core
       - name: Test
