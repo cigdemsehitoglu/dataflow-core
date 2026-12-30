@@ -62,7 +62,6 @@ def test_dataset_lock_is_removed_when_body_raises(tmp_path: Path) -> None:
     assert not path.exists()
 
 
-
 def test_atomic_write_json_rejects_non_finite_numbers_and_cleans_temp(
     tmp_path: Path,
 ) -> None:
