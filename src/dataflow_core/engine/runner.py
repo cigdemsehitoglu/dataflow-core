@@ -113,7 +113,9 @@ def run_pipeline(
                 )
             _apply_transformations(mapped_records, config.transformations)
             try:
-                report, output_columns = validate_records(mapped_records, mapped_columns, config.contract)
+                report, output_columns = validate_records(
+                    mapped_records, mapped_columns, config.contract
+                )
             except ValueError as exc:
                 raise ConfigurationError(str(exc)) from exc
 
@@ -138,7 +140,12 @@ def run_pipeline(
                 accepted_path.parent.mkdir(parents=True, exist_ok=True)
                 quarantine_path.parent.mkdir(parents=True, exist_ok=True)
                 write_records(report.accepted, output_columns, accepted_path, config.output_format)
-                write_records(report.rejected, ["_dataflow_row_number", "_dataflow_errors", "record"], quarantine_path, "jsonl")
+                write_records(
+                    report.rejected,
+                    ["_dataflow_row_number", "_dataflow_errors", "record"],
+                    quarantine_path,
+                    "jsonl",
+                )
 
                 result_metadata = {
                     "pipeline_id": config.pipeline_id,
@@ -196,7 +203,9 @@ def run_pipeline(
                 message="Pipeline completed and outputs were atomically published.",
             )
     except FileExistsError as exc:
-        raise ConcurrentRunError(f"Another pipeline run is active for dataset {config.dataset_id}") from exc
+        raise ConcurrentRunError(
+            f"Another pipeline run is active for dataset {config.dataset_id}"
+        ) from exc
 
 
 def _apply_mapping(
