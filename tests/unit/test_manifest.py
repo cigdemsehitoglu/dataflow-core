@@ -48,3 +48,13 @@ def test_manifest_history_limit_keeps_most_recent_runs(tmp_path: Path) -> None:
     retained = store.find_success("hash-1", "pipeline.a", "dataset.a", "1.0.0")
     assert retained is not None
     assert retained["run_id"] == "run-1"
+
+
+
+@pytest.mark.parametrize("history_limit", [True, 1.5, "2"])
+def test_manifest_rejects_non_integer_history_limit(
+    tmp_path: Path,
+    history_limit: object,
+) -> None:
+    with pytest.raises(TypeError, match="history_limit must be an integer"):
+        ManifestStore(tmp_path, history_limit=history_limit)  # type: ignore[arg-type]
