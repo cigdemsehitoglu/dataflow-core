@@ -32,9 +32,7 @@ class LocalFileConnector:
             raise ConnectorError(f"Input file does not exist: {source}")
         file_format = source.suffix.lower().lstrip(".") if input_format == "auto" else input_format
         if file_format == "xls":
-            raise ConnectorError(
-                "Legacy XLS files are not supported; convert the file to XLSX"
-            )
+            raise ConnectorError("Legacy XLS files are not supported; convert the file to XLSX")
         try:
             if file_format == "csv":
                 return self._read_csv(source, csv_delimiter)
