@@ -69,11 +69,7 @@ class LocalFileConnector:
         if not source.is_file():
             raise ConnectorError(f"Input file does not exist: {source}")
 
-        file_format = (
-            source.suffix.lower().lstrip(".")
-            if input_format == "auto"
-            else input_format
-        )
+        file_format = source.suffix.lower().lstrip(".") if input_format == "auto" else input_format
         if file_format == "json":
             raise ConnectorError("Streaming JSON arrays is not supported; use read() or JSONL")
         if file_format == "xls":
@@ -176,8 +172,7 @@ class LocalFileConnector:
             from openpyxl import load_workbook
         except ImportError as exc:
             raise ConnectorError(
-                "XLSX support requires the optional dependency: "
-                "pip install dataflow-core[excel]"
+                "XLSX support requires the optional dependency: pip install dataflow-core[excel]"
             ) from exc
         workbook = load_workbook(path, read_only=True, data_only=True)
         try:
@@ -191,9 +186,7 @@ class LocalFileConnector:
             header = next(worksheet.iter_rows(values_only=True), None)
             if not header:
                 raise ConnectorError("XLSX worksheet is empty")
-            columns = [
-                str(value).strip() if value is not None else "" for value in header
-            ]
+            columns = [str(value).strip() if value is not None else "" for value in header]
             if any(not column for column in columns):
                 raise ConnectorError("XLSX header contains an empty column name")
             if len(columns) != len(set(columns)):
