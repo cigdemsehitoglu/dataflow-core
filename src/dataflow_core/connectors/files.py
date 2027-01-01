@@ -1,3 +1,4 @@
+```python
 """Local file connector implementations."""
 
 from __future__ import annotations
@@ -56,10 +57,17 @@ class LocalFileConnector:
             reader = csv.DictReader(handle, delimiter=delimiter)
             if reader.fieldnames is None:
                 raise ConnectorError("CSV file has no header row")
+
             columns = [str(name) for name in reader.fieldnames]
+
+            if any(not column.strip() for column in columns):
+                raise ConnectorError("CSV file contains an empty column name")
+
             if len(columns) != len(set(columns)):
                 raise ConnectorError("CSV file contains duplicate column names")
+
             records = [dict(row) for row in reader]
+
         return ReadResult(records, columns, "csv", len(records))
 
     @staticmethod
@@ -150,3 +158,4 @@ class LocalFileConnector:
 
     def health_check(self) -> bool:
         return True
+```
