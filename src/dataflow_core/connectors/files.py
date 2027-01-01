@@ -356,7 +356,8 @@ class LocalFileConnector:
             import pyarrow.parquet as parquet
         except ImportError as exc:
             raise ConnectorError(
-                "Parquet support requires the optional dependency: pip install dataflow-core[parquet]"
+                "Parquet support requires the optional dependency: "
+                "pip install dataflow-core[parquet]"
             ) from exc
         read_table = cast(Callable[..., Any], parquet.read_table)
         table = read_table(path)
