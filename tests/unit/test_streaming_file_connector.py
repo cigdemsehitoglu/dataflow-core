@@ -66,3 +66,45 @@ def test_json_array_streaming_requires_materialized_reader(
         match="Streaming JSON arrays is not supported",
     ):
         LocalFileConnector().iter_read(path)
+
+
+def test_xlsx_stream_reads_rows_without_materializing_workbook(
+    tmp_path: Path,
+) -> None:
+    openpyxl = pytest.importorskip("openpyxl")
+    path = tmp_path / "records.xlsx"
+    workbook = openpyxl.Workbook()
+    worksheet = workbook.active
+    worksheet.append(["id", "name"])
+    worksheet.append([1, "Ada"])
+    worksheet.append([2, "Grace"])
+    workbook.save(path)
+    workbook.close()
+
+    stream = LocalFileConnector().iter_read(path)
+
+    assert stream.columns == ["id", "name"]
+    assert list(stream.records) == [
+        {"id": 1, "name": "Ada"},
+        {"id": 2, "name": "Grace"},
+    ]
+    assert stream.row_count == 2
+
+
+def test_parquet_stream_reads_configurable_batches(tmp_path: Path) -> None:
+    pa = pytest.importorskip("pyarrow")
+    parquet = pytest.importorskip("pyarrow.parquet")
+    path = tmp_path / "records.parquet"
+    table = pa.Table.from_pylist(
+        [{"id": 1, "name": "Ada"}, {"id": 2, "name": "Grace"}]
+    )
+    parquet.write_table(table, path)
+
+    stream = LocalFileConnector().iter_read(path, batch_size=1)
+
+    assert stream.columns == ["id", "name"]
+    assert list(stream.records) == [
+        {"id": 1, "name": "Ada"},
+        {"id": 2, "name": "Grace"},
+    ]
+    assert stream.row_count == 2
