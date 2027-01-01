@@ -75,13 +75,9 @@ class LocalFileConnector:
             else input_format
         )
         if file_format == "json":
-            raise ConnectorError(
-                "Streaming JSON arrays is not supported; use read() or JSONL"
-            )
+            raise ConnectorError("Streaming JSON arrays is not supported; use read() or JSONL")
         if file_format == "xls":
-            raise ConnectorError(
-                "Legacy XLS files are not supported; convert the file to XLSX"
-            )
+            raise ConnectorError("Legacy XLS files are not supported; convert the file to XLSX")
         if batch_size < 1:
             raise ConnectorError("batch_size must be greater than zero")
 
@@ -103,8 +99,7 @@ class LocalFileConnector:
             raise
         except Exception as exc:
             raise ConnectorError(
-                f"Failed to initialize streaming read for {source.name} "
-                f"as {file_format}: {exc}"
+                f"Failed to initialize streaming read for {source.name} as {file_format}: {exc}"
             ) from exc
 
         stream = ReadStream(iter(()), columns, file_format)
@@ -125,9 +120,7 @@ class LocalFileConnector:
         except ConnectorError:
             raise
         except Exception as exc:
-            raise ConnectorError(
-                f"Failed to stream {source.name} as {file_format}: {exc}"
-            ) from exc
+            raise ConnectorError(f"Failed to stream {source.name} as {file_format}: {exc}") from exc
 
     @staticmethod
     def _csv_columns(path: Path, delimiter: str) -> list[str]:
@@ -150,9 +143,7 @@ class LocalFileConnector:
                 reader.fieldnames is None
                 or [str(name) for name in reader.fieldnames] != columns
             ):
-                raise ConnectorError(
-                    "CSV header changed between stream initialization and read"
-                )
+                raise ConnectorError("CSV header changed between stream initialization and read")
             for record_number, row in enumerate(reader, start=2):
                 if None in row:
                     raise ConnectorError(
@@ -171,13 +162,9 @@ class LocalFileConnector:
                 try:
                     value = json.loads(line)
                 except json.JSONDecodeError as exc:
-                    raise ConnectorError(
-                        f"Invalid JSONL at line {line_number}: {exc}"
-                    ) from exc
+                    raise ConnectorError(f"Invalid JSONL at line {line_number}: {exc}") from exc
                 if not isinstance(value, dict):
-                    raise ConnectorError(
-                        f"JSONL line {line_number} must contain an object"
-                    )
+                    raise ConnectorError(f"JSONL line {line_number} must contain an object")
                 for column in value:
                     if column not in columns:
                         columns.append(column)
