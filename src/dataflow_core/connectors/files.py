@@ -1,4 +1,3 @@
-
 """Local file connector implementations."""
 
 from __future__ import annotations
@@ -160,8 +159,13 @@ class LocalFileConnector:
     ) -> Iterator[dict[str, Any]]:
         with path.open("r", encoding="utf-8-sig", newline="") as handle:
             reader = csv.DictReader(handle, delimiter=delimiter)
-            if reader.fieldnames is None or [str(name) for name in reader.fieldnames] != columns:
-                raise ConnectorError("CSV header changed between stream initialization and read")
+            if (
+                reader.fieldnames is None
+                or [str(name) for name in reader.fieldnames] != columns
+            ):
+                raise ConnectorError(
+                    "CSV header changed between stream initialization and read"
+                )
             for record_number, row in enumerate(reader, start=2):
                 if None in row:
                     raise ConnectorError(
