@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import re
 from pathlib import Path
 from typing import Any, Literal
@@ -35,6 +36,9 @@ class ColumnRule(BaseModel):
 
     @model_validator(mode="after")
     def validate_range(self) -> ColumnRule:
+        for field_name, value in (("min_value", self.min_value), ("max_value", self.max_value)):
+            if value is not None and not math.isfinite(value):
+                raise ValueError(f"{field_name} must be a finite number")
         if self.min_value is not None and self.max_value is not None:
             if self.min_value > self.max_value:
                 raise ValueError("min_value cannot be greater than max_value")
