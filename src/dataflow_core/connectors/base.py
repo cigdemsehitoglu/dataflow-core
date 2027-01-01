@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Protocol, runtime_checkable
@@ -15,6 +16,16 @@ class ReadResult:
     columns: list[str]
     source_format: str
     row_count: int
+
+
+@dataclass(slots=True)
+class ReadStream:
+    """Incremental records and metadata returned by a streaming connector."""
+
+    records: Iterator[dict[str, Any]]
+    columns: list[str]
+    source_format: str
+    row_count: int = 0
 
 
 @runtime_checkable

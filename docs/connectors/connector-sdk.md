@@ -19,6 +19,12 @@ The target connector lifecycle includes:
 
 The initial `BaseConnector` protocol is intentionally small. It will evolve to explicit configuration, capability, resource, batch, and checkpoint models before production connector development.
 
+### Incremental local-file reads
+
+`LocalFileConnector.iter_read()` exposes an iterator-backed `ReadStream` for CSV, JSONL, XLSX, and Parquet. Records are yielded one at a time for CSV, JSONL, and XLSX; Parquet is read in configurable record batches. The stream tracks the number of records consumed, and JSONL column metadata is discovered as records are read.
+
+JSON arrays are intentionally excluded from this API because the standard-library parser materializes the document. Use `read()` for JSON arrays or convert large JSON arrays to JSONL. This connector-level API does not yet make the full pipeline bounded-memory: mapping, validation, quarantine, and publication still use materialized record collections.
+
 ## Connector quality requirements
 
 - Never log secrets or full sensitive records.
