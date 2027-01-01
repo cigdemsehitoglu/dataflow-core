@@ -224,11 +224,13 @@ class LocalFileConnector:
                 "Parquet support requires the optional dependency: "
                 "pip install dataflow-core[parquet]"
             ) from exc
-        parquet_file = parquet.ParquetFile(path)
+        # PyArrow does not expose complete typing information for these APIs.
+        parquet_file = cast(Any, parquet.ParquetFile)(path)
         columns = list(parquet_file.schema_arrow.names)
+        iter_batches = cast(Callable[..., Any], parquet_file.iter_batches)
 
         def records() -> Iterator[dict[str, Any]]:
-            for batch in parquet_file.iter_batches(batch_size=batch_size):
+            for batch in iter_batches(batch_size=batch_size):
                 yield from batch.to_pylist()
 
         return columns, records()
