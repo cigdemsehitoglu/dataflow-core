@@ -10,6 +10,7 @@ import yaml
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from dataflow_core.exceptions import ConfigurationError
+from dataflow_core.utils.yaml import safe_load_unique
 
 
 class ColumnRule(BaseModel):
@@ -48,7 +49,9 @@ class DataContract(BaseModel):
     required_columns: list[str] = Field(default_factory=list)
     allowed_columns: list[str] = Field(default_factory=list)
     non_nullable_columns: list[str] = Field(default_factory=list)
-    field_types: dict[str, Literal["string", "integer", "float", "boolean", "date", "datetime"]] = Field(default_factory=dict)
+    field_types: dict[str, Literal["string", "integer", "float", "boolean", "date", "datetime"]] = (
+        Field(default_factory=dict)
+    )
     column_rules: dict[str, ColumnRule] = Field(default_factory=dict)
     unique_by: list[str] = Field(default_factory=list)
     allow_unknown_columns: bool = True
@@ -72,7 +75,9 @@ class PipelineConfig(BaseModel):
     output_format: Literal["csv", "jsonl", "parquet"] = "parquet"
     column_mapping: dict[str, str] = Field(default_factory=dict)
     keep_unmapped_columns: bool = True
-    transformations: dict[str, list[Literal["trim", "lowercase", "uppercase", "null_if_empty"]]] = Field(default_factory=dict)
+    transformations: dict[str, list[Literal["trim", "lowercase", "uppercase", "null_if_empty"]]] = (
+        Field(default_factory=dict)
+    )
     contract: DataContract = Field(default_factory=DataContract)
 
     @field_validator("csv_delimiter")
@@ -102,7 +107,7 @@ def load_pipeline_config(path: str | Path) -> PipelineConfig:
     if not config_path.is_file():
         raise ConfigurationError(f"Configuration file does not exist: {config_path}")
     try:
-        raw: Any = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+        raw: Any = safe_load_unique(config_path.read_text(encoding="utf-8"))
         if not isinstance(raw, dict):
             raise ConfigurationError("Pipeline configuration must be a YAML mapping")
         for key in ("input_path", "output_dir"):

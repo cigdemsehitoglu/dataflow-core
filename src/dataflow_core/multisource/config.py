@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from dataflow_core.config import DataContract
 from dataflow_core.exceptions import ConfigurationError
+from dataflow_core.utils.yaml import safe_load_unique
 
 
 class ProductMatchRule(BaseModel):
@@ -38,8 +39,8 @@ class SourceConfig(BaseModel):
     csv_delimiter: str = ","
     column_mapping: dict[str, str] = Field(default_factory=dict)
     keep_unmapped_columns: bool = False
-    transformations: dict[str, list[Literal["trim", "lowercase", "uppercase", "null_if_empty"]]] = Field(
-        default_factory=dict
+    transformations: dict[str, list[Literal["trim", "lowercase", "uppercase", "null_if_empty"]]] = (
+        Field(default_factory=dict)
     )
     contract: DataContract
     depends_on: list[str] = Field(default_factory=list)
@@ -72,7 +73,9 @@ class ProductMasterConfig(BaseModel):
 
     master_source_id: str
     canonical_id_column: str = "product_id"
-    identifier_columns: list[str] = Field(default_factory=lambda: ["product_code", "ndc", "rxnorm_code"])
+    identifier_columns: list[str] = Field(
+        default_factory=lambda: ["product_code", "ndc", "rxnorm_code"]
+    )
     normalize_identifiers: Literal["trim_upper", "trim_casefold", "exact"] = "trim_upper"
 
     @model_validator(mode="after")
@@ -101,7 +104,9 @@ class CurrencyPolicy(BaseModel):
 
     @model_validator(mode="after")
     def validate_currency_codes(self) -> CurrencyPolicy:
-        all_codes = list(self.allowed_codes) + [code for values in self.allowed_codes_by_market.values() for code in values]
+        all_codes = list(self.allowed_codes) + [
+            code for values in self.allowed_codes_by_market.values() for code in values
+        ]
         if any(len(code.strip()) != 3 or not code.strip().isalpha() for code in all_codes):
             raise ValueError("Currency codes must be three-letter alphabetic codes")
         if self.market_column is None and self.allowed_codes_by_market:
@@ -205,14 +210,20 @@ class MultiSourcePipelineConfig(BaseModel):
         if self.product_master.canonical_id_column not in master.contract.non_nullable_columns:
             raise ValueError("Product master canonical product ID must be non-nullable")
         if self.product_master.canonical_id_column not in master.contract.unique_by:
-            raise ValueError("Product master contract must enforce uniqueness on the canonical product ID")
+            raise ValueError(
+                "Product master contract must enforce uniqueness on the canonical product ID"
+            )
         missing_identifiers = sorted(set(self.product_master.identifier_columns) - master_targets)
         if missing_identifiers:
-            raise ValueError(f"Product master does not map configured identifier columns: {missing_identifiers}")
+            raise ValueError(
+                f"Product master does not map configured identifier columns: {missing_identifiers}"
+            )
         for source in self.sources:
             missing = sorted(set(source.depends_on) - set(ids))
             if missing:
-                raise ValueError(f"Source {source.source_id!r} depends on unknown sources: {missing}")
+                raise ValueError(
+                    f"Source {source.source_id!r} depends on unknown sources: {missing}"
+                )
             if source.source_id in source.depends_on:
                 raise ValueError(f"Source {source.source_id!r} cannot depend on itself")
             if source.source_id != master.source_id and master.source_id not in source.depends_on:
@@ -227,13 +238,18 @@ class MultiSourcePipelineConfig(BaseModel):
                         f"Source {source.source_id!r} contract must require the canonical product ID "
                         f"{self.product_master.canonical_id_column!r}"
                     )
-                if self.product_master.canonical_id_column not in source.contract.non_nullable_columns:
+                if (
+                    self.product_master.canonical_id_column
+                    not in source.contract.non_nullable_columns
+                ):
                     raise ValueError(
                         f"Source {source.source_id!r} contract must make the canonical product ID non-nullable"
                     )
             if source.domain in self.quantity_policy.applies_to:
                 mapped = set(source.column_mapping.values())
-                if {self.quantity_policy.value_column, self.quantity_policy.unit_column}.issubset(mapped):
+                if {self.quantity_policy.value_column, self.quantity_policy.unit_column}.issubset(
+                    mapped
+                ):
                     required_generated = {
                         self.quantity_policy.output_value_column,
                         self.quantity_policy.output_unit_column,
@@ -281,7 +297,7 @@ def load_multi_source_config(path: str | Path) -> MultiSourcePipelineConfig:
     if not config_path.is_file():
         raise ConfigurationError(f"Configuration file does not exist: {config_path}")
     try:
-        payload: Any = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+        payload: Any = safe_load_unique(config_path.read_text(encoding="utf-8"))
         if not isinstance(payload, dict):
             raise ConfigurationError("Multi-source pipeline configuration must be a YAML mapping")
         for source in payload.get("sources", []):
