@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from dataflow_core.config import DataContract
 from dataflow_core.exceptions import ConfigurationError
+from dataflow_core.utils.yaml import safe_load_unique
 
 
 class ProductMatchRule(BaseModel):
@@ -281,7 +282,7 @@ def load_multi_source_config(path: str | Path) -> MultiSourcePipelineConfig:
     if not config_path.is_file():
         raise ConfigurationError(f"Configuration file does not exist: {config_path}")
     try:
-        payload: Any = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+        payload: Any = safe_load_unique(config_path.read_text(encoding="utf-8"))
         if not isinstance(payload, dict):
             raise ConfigurationError("Multi-source pipeline configuration must be a YAML mapping")
         for source in payload.get("sources", []):
