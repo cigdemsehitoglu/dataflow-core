@@ -95,9 +95,7 @@ def test_parquet_stream_reads_configurable_batches(tmp_path: Path) -> None:
     pa = pytest.importorskip("pyarrow")
     parquet = pytest.importorskip("pyarrow.parquet")
     path = tmp_path / "records.parquet"
-    table = pa.Table.from_pylist(
-        [{"id": 1, "name": "Ada"}, {"id": 2, "name": "Grace"}]
-    )
+    table = pa.Table.from_pylist([{"id": 1, "name": "Ada"}, {"id": 2, "name": "Grace"}])
     parquet.write_table(table, path)
 
     stream = LocalFileConnector().iter_read(path, batch_size=1)
