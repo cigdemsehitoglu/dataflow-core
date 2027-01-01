@@ -1,4 +1,3 @@
-```python
 """Local file connector implementations."""
 
 from __future__ import annotations
@@ -159,4 +158,3 @@ class LocalFileConnector:
 
     def health_check(self) -> bool:
         return True
-```
