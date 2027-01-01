@@ -10,6 +10,7 @@ import yaml
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from dataflow_core.exceptions import ConfigurationError
+from dataflow_core.utils.yaml import safe_load_unique
 
 
 class ColumnRule(BaseModel):
@@ -102,7 +103,7 @@ def load_pipeline_config(path: str | Path) -> PipelineConfig:
     if not config_path.is_file():
         raise ConfigurationError(f"Configuration file does not exist: {config_path}")
     try:
-        raw: Any = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+        raw: Any = safe_load_unique(config_path.read_text(encoding="utf-8"))
         if not isinstance(raw, dict):
             raise ConfigurationError("Pipeline configuration must be a YAML mapping")
         for key in ("input_path", "output_dir"):
