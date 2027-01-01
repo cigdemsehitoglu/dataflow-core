@@ -1,3 +1,4 @@
+```python
 """Local file connector implementations."""
 
 from __future__ import annotations
@@ -59,7 +60,15 @@ class LocalFileConnector:
             columns = [str(name) for name in reader.fieldnames]
             if len(columns) != len(set(columns)):
                 raise ConnectorError("CSV file contains duplicate column names")
-            records = [dict(row) for row in reader]
+
+            records = []
+            for record_number, row in enumerate(reader, start=2):
+                if None in row:
+                    raise ConnectorError(
+                        f"CSV record {record_number} contains more values than the header"
+                    )
+                records.append(dict(row))
+
         return ReadResult(records, columns, "csv", len(records))
 
     @staticmethod
@@ -150,3 +159,4 @@ class LocalFileConnector:
 
     def health_check(self) -> bool:
         return True
+```
