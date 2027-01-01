@@ -1,4 +1,4 @@
-""""Local file connector implementations."""
+"""Local file connector implementations."""
 
 from __future__ import annotations
 
