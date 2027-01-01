@@ -135,10 +135,7 @@ class LocalFileConnector:
     ) -> Iterator[dict[str, Any]]:
         with path.open("r", encoding="utf-8-sig", newline="") as handle:
             reader = csv.DictReader(handle, delimiter=delimiter)
-            if (
-                reader.fieldnames is None
-                or [str(name) for name in reader.fieldnames] != columns
-            ):
+            if reader.fieldnames is None or [str(name) for name in reader.fieldnames] != columns:
                 raise ConnectorError("CSV header changed between stream initialization and read")
             for record_number, row in enumerate(reader, start=2):
                 if None in row:
@@ -148,9 +145,7 @@ class LocalFileConnector:
                 yield dict(row)
 
     @staticmethod
-    def _iter_jsonl_records(
-        path: Path, columns: list[str]
-    ) -> Iterator[dict[str, Any]]:
+    def _iter_jsonl_records(path: Path, columns: list[str]) -> Iterator[dict[str, Any]]:
         with path.open("r", encoding="utf-8-sig") as handle:
             for line_number, line in enumerate(handle, start=1):
                 if not line.strip():
@@ -213,9 +208,7 @@ class LocalFileConnector:
             for row in iterator:
                 if row is None or all(value is None for value in row):
                     continue
-                padded = list(row[: len(columns)]) + [None] * max(
-                    0, len(columns) - len(row)
-                )
+                padded = list(row[: len(columns)]) + [None] * max(0, len(columns) - len(row))
                 yield dict(zip(columns, padded, strict=True))
         finally:
             workbook.close()
