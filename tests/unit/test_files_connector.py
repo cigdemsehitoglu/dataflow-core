@@ -12,7 +12,10 @@ def test_csv_reader_returns_records_and_column_metadata(tmp_path: Path) -> None:
 
     result = LocalFileConnector().read(path)
 
-    assert result.records == [{"id": "1", "name": "Ada"}, {"id": "2", "name": "Grace"}]
+    assert result.records == [
+        {"id": "1", "name": "Ada"},
+        {"id": "2", "name": "Grace"},
+    ]
     assert result.columns == ["id", "name"]
     assert result.source_format == "csv"
     assert result.row_count == 2
