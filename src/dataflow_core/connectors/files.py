@@ -1,4 +1,4 @@
-"""Local file connector implementations."""
+""""Local file connector implementations."""
 
 from __future__ import annotations
 
@@ -32,7 +32,9 @@ class LocalFileConnector:
             raise ConnectorError(f"Input file does not exist: {source}")
         file_format = source.suffix.lower().lstrip(".") if input_format == "auto" else input_format
         if file_format == "xls":
-            raise ConnectorError("Legacy XLS files are not supported; convert the file to XLSX")
+            raise ConnectorError(
+                "Legacy XLS files are not supported; convert the file to XLSX"
+            )
         try:
             if file_format == "csv":
                 return self._read_csv(source, csv_delimiter)
@@ -78,7 +80,9 @@ class LocalFileConnector:
                 raise ConnectorError(f"JSON object does not contain records key: {records_key}")
             payload = payload[records_key]
         if not isinstance(payload, list):
-            raise ConnectorError("JSON input must be an array of objects or define json_records_key")
+            raise ConnectorError(
+                "JSON input must be an array of objects or define json_records_key"
+            )
         records = LocalFileConnector._validate_json_records(payload)
         columns = list(dict.fromkeys(key for record in records for key in record))
         return ReadResult(records, columns, "json", len(records))
@@ -105,7 +109,9 @@ class LocalFileConnector:
         try:
             from openpyxl import load_workbook
         except ImportError as exc:
-            raise ConnectorError("XLSX support requires the optional dependency: pip install dataflow-core[excel]") from exc
+            raise ConnectorError(
+                "XLSX support requires the optional dependency: pip install dataflow-core[excel]"
+            ) from exc
         workbook = load_workbook(path, read_only=True, data_only=True)
         try:
             if sheet_name:
@@ -141,7 +147,9 @@ class LocalFileConnector:
         try:
             import pyarrow.parquet as parquet
         except ImportError as exc:
-            raise ConnectorError("Parquet support requires the optional dependency: pip install dataflow-core[parquet]") from exc
+            raise ConnectorError(
+                "Parquet support requires the optional dependency: pip install dataflow-core[parquet]"
+            ) from exc
         read_table = cast(Callable[..., Any], parquet.read_table)
         table = read_table(path)
         records = table.to_pylist()
