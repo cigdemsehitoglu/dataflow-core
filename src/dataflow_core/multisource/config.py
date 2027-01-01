@@ -22,6 +22,14 @@ class ProductMatchRule(BaseModel):
     source_column: str
     master_column: str
 
+    @model_validator(mode="after")
+    def validate_columns(self) -> ProductMatchRule:
+        if not self.source_column.strip():
+            raise ValueError("source_column cannot be empty")
+        if not self.master_column.strip():
+            raise ValueError("master_column cannot be empty")
+        return self
+
 
 class SourceConfig(BaseModel):
     """One independently ingested dataset in a multi-source pipeline."""
