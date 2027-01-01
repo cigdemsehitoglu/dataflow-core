@@ -49,7 +49,9 @@ class DataContract(BaseModel):
     required_columns: list[str] = Field(default_factory=list)
     allowed_columns: list[str] = Field(default_factory=list)
     non_nullable_columns: list[str] = Field(default_factory=list)
-    field_types: dict[str, Literal["string", "integer", "float", "boolean", "date", "datetime"]] = Field(default_factory=dict)
+    field_types: dict[str, Literal["string", "integer", "float", "boolean", "date", "datetime"]] = (
+        Field(default_factory=dict)
+    )
     column_rules: dict[str, ColumnRule] = Field(default_factory=dict)
     unique_by: list[str] = Field(default_factory=list)
     allow_unknown_columns: bool = True
@@ -73,7 +75,9 @@ class PipelineConfig(BaseModel):
     output_format: Literal["csv", "jsonl", "parquet"] = "parquet"
     column_mapping: dict[str, str] = Field(default_factory=dict)
     keep_unmapped_columns: bool = True
-    transformations: dict[str, list[Literal["trim", "lowercase", "uppercase", "null_if_empty"]]] = Field(default_factory=dict)
+    transformations: dict[str, list[Literal["trim", "lowercase", "uppercase", "null_if_empty"]]] = (
+        Field(default_factory=dict)
+    )
     contract: DataContract = Field(default_factory=DataContract)
 
     @field_validator("csv_delimiter")
